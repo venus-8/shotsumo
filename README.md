@@ -5,6 +5,9 @@ bar, captures a screenshot, and drops you into a fast
 annotation editor. Copy the result as a flattened PNG, or save it in your chosen format, at full
 native resolution.
 
+- Website: [heaven8.com/shotsumo](https://heaven8.com/shotsumo)
+- Download: [Mac App Store](https://apps.apple.com/app/id6805872518)
+
 ## Features
 
 - **Menu-bar app** — no dock icon, no window at launch. The status menu offers Capture (region),
