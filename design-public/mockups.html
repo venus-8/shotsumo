@@ -1,0 +1,803 @@
+<!-- OUTDATED (2026-07-25): editor toolbar moved to the window top bar; source of truth = the app -->
+<!--
+  ShotSumo — visual redesign target (design-public/mockups.html)
+
+  Status: Visual target for the ShotSumo redesign — self-contained HTML deck
+    of the 4 core screens (menu bar, capture overlay, annotation editor,
+    preferences), light and dark.
+  Last verified: 2026-07-24
+  Maintenance: canonical token VALUES live in ../design-system/tokens.json —
+    this file's CSS custom properties are named to match tokens.json's
+    css aliases exactly. Update this file and tokens.json in the SAME
+    PR/commit as any design/token change, or they drift out of sync.
+-->
+<style>
+  /* ===========================================================
+     ShotSumo — design pitch deck
+     Type system is the platform's own faces (this is a macOS app):
+       display  → New York (Apple serif, ui-serif)  — editorial headers
+       ui       → SF Pro (-apple-system)            — everything inside the mockups
+       mono     → SF Mono (ui-monospace)            — dimensions, hotkeys, hex, version
+     Palette grounded in the sumo world: shu (vermilion ink / hinomaru),
+     ai (indigo), sumi (ink black), warm dohyō-paper neutrals.
+     =========================================================== */
+
+  :root {
+    --font-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
+    --font-ui: -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+    /* deck ground — warm dohyō paper, biased greyer than the cream cliché */
+    --color-ground: #ECE7DE;
+    --color-surface: #F6F2EB;
+    --color-surface-2: #FBF9F4;
+    --color-ink: #211E19;
+    --color-ink-soft: #6A6459;
+    --color-ink-faint: #98917f;
+    --color-line: #DBD4C7;
+    --color-line-strong: #C9C1B1;
+
+    --color-accent: #D63B22;        /* vermilion — accent / annotation ink */
+    --color-accent-deep: #B22E19;
+    --color-accent-wash: rgba(214, 59, 34, 0.10);
+    --color-secondary: #2C477C;         /* indigo — secondary / informational */
+    --color-secondary-wash: rgba(44, 71, 124, 0.10);
+
+    /* macOS window materials (light appearance) */
+    --win-bg: #ECECEC;
+    --win-raised: #F9F9F9;
+    --win-field: #FFFFFF;
+    --win-text: #1D1D1F;
+    --win-text-soft: #7A7A7E;
+    --win-line: #D8D8D8;
+    --win-titlebar: linear-gradient(#F6F6F6, #ECECEC);
+    --win-shadow: 0 22px 60px -18px rgba(30, 26, 20, 0.45), 0 2px 8px rgba(30,26,20,.14);
+    --menu-material: rgba(246, 245, 243, 0.72);
+    --menu-hover: var(--color-secondary);
+    --menu-text: #1D1D1F;
+    --canvas-void: #d9d5cd;
+
+    --radius-window: 12px;
+    --radius-card: 16px;
+    --shadow-toolbar: 0 12px 34px -10px rgba(20,18,14,.4), 0 1px 3px rgba(20,18,14,.2);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-ground: #17150F;
+      --color-surface: #201E16;
+      --color-surface-2: #26241B;
+      --color-ink: #F2ECDD;
+      --color-ink-soft: #A69D89;
+      --color-ink-faint: #736c5b;
+      --color-line: #322E23;
+      --color-line-strong: #423d30;
+
+      --color-accent: #F1543A;
+      --color-accent-deep: #D6412A;
+      --color-accent-wash: rgba(241, 84, 58, 0.14);
+      --color-secondary: #7C99DB;
+      --color-secondary-wash: rgba(124, 153, 219, 0.14);
+
+      --win-bg: #2A2A2E;
+      --win-raised: #333338;
+      --win-field: #1E1E22;
+      --win-text: #ECECEC;
+      --win-text-soft: #9A9AA0;
+      --win-line: #3C3C42;
+      --win-titlebar: linear-gradient(#37373C, #2C2C31);
+      --win-shadow: 0 24px 64px -18px rgba(0,0,0,.7), 0 2px 10px rgba(0,0,0,.5);
+      --menu-material: rgba(42, 42, 46, 0.78);
+      --menu-hover: #3268D6;
+      --menu-text: #ECECEC;
+      --canvas-void: #131217;
+    }
+  }
+  /* explicit viewer toggle must win in both directions */
+  :root[data-theme="light"] {
+    --color-ground:#ECE7DE;--color-surface:#F6F2EB;--color-surface-2:#FBF9F4;--color-ink:#211E19;--color-ink-soft:#6A6459;--color-ink-faint:#98917f;
+    --color-line:#DBD4C7;--color-line-strong:#C9C1B1;--color-accent:#D63B22;--color-accent-deep:#B22E19;--color-accent-wash:rgba(214,59,34,.10);
+    --color-secondary:#2C477C;--color-secondary-wash:rgba(44,71,124,.10);--win-bg:#ECECEC;--win-raised:#F9F9F9;--win-field:#FFFFFF;
+    --win-text:#1D1D1F;--win-text-soft:#7A7A7E;--win-line:#D8D8D8;--win-titlebar:linear-gradient(#F6F6F6,#ECECEC);
+    --win-shadow:0 22px 60px -18px rgba(30,26,20,.45),0 2px 8px rgba(30,26,20,.14);
+    --menu-material:rgba(246,245,243,.72);--menu-hover:#2C477C;--menu-text:#1D1D1F;--canvas-void:#d9d5cd;
+  }
+  :root[data-theme="dark"] {
+    --color-ground:#17150F;--color-surface:#201E16;--color-surface-2:#26241B;--color-ink:#F2ECDD;--color-ink-soft:#A69D89;--color-ink-faint:#736c5b;
+    --color-line:#322E23;--color-line-strong:#423d30;--color-accent:#F1543A;--color-accent-deep:#D6412A;--color-accent-wash:rgba(241,84,58,.14);
+    --color-secondary:#7C99DB;--color-secondary-wash:rgba(124,153,219,.14);--win-bg:#2A2A2E;--win-raised:#333338;--win-field:#1E1E22;
+    --win-text:#ECECEC;--win-text-soft:#9A9AA0;--win-line:#3C3C42;--win-titlebar:linear-gradient(#37373C,#2C2C31);
+    --win-shadow:0 24px 64px -18px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.5);
+    --menu-material:rgba(42,42,46,.78);--menu-hover:#3268D6;--menu-text:#ECECEC;--canvas-void:#131217;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    background: color-mix(in srgb, var(--color-ground) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 600; letter-spacing: -.01em; }
+  .brand .mark { width: 30px; height: 30px; }
+  .theme-toggle {
+    font: 500 12px/1 var(--font-ui); color: var(--color-ink-soft);
+    background: var(--color-surface); border: 1px solid var(--color-line);
+    padding: 8px 13px; border-radius: 20px; cursor: pointer; letter-spacing:.02em;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .theme-toggle:hover { border-color: var(--color-line-strong); color: var(--color-ink); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 92px 0 60px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font: 600 12px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .eyebrow::before { content:""; width: 9px; height: 9px; border-radius: 50%; background: var(--color-accent); }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 600; font-size: clamp(42px, 6.4vw, 78px); line-height: 1.02;
+    letter-spacing: -.025em; text-wrap: balance; margin: 22px 0 0;
+  }
+  .hero h1 em { font-style: italic; color: var(--color-accent); }
+  .hero .lede {
+    margin: 24px 0 0; max-width: 62ch; font-size: 19px; color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .hero .meta {
+    margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px 8px;
+    font: 500 12.5px/1 var(--font-mono); color: var(--color-ink-soft);
+  }
+  .chip {
+    border: 1px solid var(--color-line-strong); border-radius: 20px; padding: 7px 13px;
+    background: var(--color-surface); white-space: nowrap;
+  }
+  .chip b { color: var(--color-ink); font-weight: 600; }
+
+  /* ---------- section scaffolding ---------- */
+  section { padding: 40px 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
+  .sec-num { font: 600 13px/1 var(--font-mono); color: var(--color-accent); letter-spacing: .1em; }
+  .sec-head h2 {
+    font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em;
+    font-size: clamp(26px, 3.4vw, 38px); margin: 0; line-height: 1.05;
+  }
+  .sec-head p { margin: 0; color: var(--color-ink-soft); font-size: 15px; max-width: 46ch; }
+  .sec-head .push { margin-left: auto; }
+
+  hr.rule { border: 0; border-top: 1px solid var(--color-line); margin: 0; }
+
+  /* ---------- design language grid ---------- */
+  .lang-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; }
+  .card {
+    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card);
+    padding: 26px;
+  }
+  .card h3 {
+    font: 600 12px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--color-ink-faint); margin: 0 0 18px;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .sw .chipcolor { height: 62px; border-radius: 11px; border: 1px solid rgba(0,0,0,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+  .sw .nm { margin-top: 10px; font: 600 13px/1.3 var(--font-ui); }
+  .sw .jp { color: var(--color-ink-soft); font-weight: 400; }
+  .sw .hex { font: 500 11.5px/1.4 var(--font-mono); color: var(--color-ink-faint); letter-spacing: .02em; }
+
+  .type-rows { display: flex; flex-direction: column; gap: 20px; }
+  .type-row { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: baseline; }
+  .type-row .role { font: 600 11px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-faint); padding-top: 6px; }
+  .type-row .spec { color: var(--color-ink-soft); font-size: 12.5px; margin-top: 2px; font-family: var(--font-mono); }
+  .samp-display { font-family: var(--font-display); font-size: 30px; letter-spacing: -.02em; line-height: 1.1; }
+  .samp-ui { font-family: var(--font-ui); font-size: 20px; font-weight: 500; }
+  .samp-mono { font-family: var(--font-mono); font-size: 18px; letter-spacing: .01em; }
+
+  /* ---------- screen blocks ---------- */
+  .screen { padding: 46px 0; }
+  .stage {
+    position: relative; border-radius: var(--radius-card);
+    padding: clamp(28px, 5vw, 64px);
+    background:
+      radial-gradient(120% 140% at 20% 0%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 55%),
+      var(--color-surface);
+    border: 1px solid var(--color-line);
+    display: flex; justify-content: center;
+    overflow: hidden;
+  }
+  .stage.checker::before {
+    content:""; position:absolute; inset:0; opacity:.5;
+    background-image:
+      linear-gradient(var(--color-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 26px 26px; -webkit-mask-image: radial-gradient(90% 90% at 50% 40%, #000, transparent 78%);
+    mask-image: radial-gradient(90% 90% at 50% 40%, #000, transparent 78%);
+  }
+  .stage > * { position: relative; }
+
+  .notes { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .note .k { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--font-mono); color: var(--color-accent); text-transform: uppercase; letter-spacing: .08em; }
+  .note .k .n { display:grid; place-items:center; width:20px;height:20px;border-radius:50%; background: var(--color-accent-wash); color: var(--color-accent); font-size: 11px; }
+  .note p { margin: 9px 0 0; font-size: 14px; color: var(--color-ink-soft); }
+  .note p b { color: var(--color-ink); font-weight: 600; }
+
+  /* ---------- macOS window frame ---------- */
+  .macwin {
+    background: var(--win-bg); color: var(--win-text);
+    border-radius: var(--radius-window); box-shadow: var(--win-shadow);
+    border: 1px solid var(--win-line);
+    overflow: hidden; width: 100%;
+    font-family: var(--font-ui);
+  }
+  .titlebar {
+    height: 38px; background: var(--win-titlebar);
+    border-bottom: 1px solid var(--win-line);
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; position: relative;
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display:block; }
+  .lights .r { background: #FF5F57; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
+  .lights .y { background: #FEBC2E; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
+  .lights .g { background: #28C840; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
+  .wintitle {
+    position: absolute; left: 0; right: 0; text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--win-text-soft); pointer-events: none;
+  }
+
+  /* ---------- Screen 1: menu bar ---------- */
+  .desktopbar {
+    width: 460px; max-width: 100%;
+  }
+  .macmenubar {
+    height: 26px; border-radius: 8px 8px 0 0;
+    background: var(--menu-material);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--win-line); border-bottom: none;
+    display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 12px;
+    color: var(--menu-text);
+  }
+  .macmenubar .sysglyph { opacity:.62; font-size: 13px; }
+  .macmenubar .active { position: relative; }
+  .macmenubar .statusicon {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+    background: var(--color-secondary); box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset;
+  }
+  .dropdown {
+    width: 260px; margin: 8px auto 0;
+    background: var(--menu-material);
+    backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid var(--win-line); border-radius: 11px;
+    box-shadow: var(--shadow-toolbar); padding: 6px; color: var(--menu-text);
+  }
+  .mi { display: flex; align-items: center; gap: 11px; padding: 7px 10px; border-radius: 7px; font-size: 13.5px; }
+  .mi .ico { width: 17px; text-align: center; color: var(--win-text-soft); }
+  .mi .kbd { margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--win-text-soft); letter-spacing: .03em; }
+  .mi.sel { background: var(--menu-hover); color: #fff; }
+  .mi.sel .ico, .mi.sel .kbd { color: rgba(255,255,255,.85); }
+  .mi.sub .kbd { font-family: var(--font-ui); font-size: 12px; }
+  .menu-div { height: 1px; background: var(--win-line); margin: 6px 8px; }
+
+  /* ---------- Screen 2: capture overlay ---------- */
+  .captureframe {
+    position: relative; width: 100%; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden;
+    box-shadow: var(--win-shadow);
+    background:
+      radial-gradient(140% 120% at 78% 12%, #f7b26b 0%, transparent 46%),
+      radial-gradient(120% 120% at 12% 88%, #6d5cc4 0%, transparent 50%),
+      linear-gradient(150deg, #2b3a67, #7c3f9e 55%, #c2496a);
+  }
+  .cap-dim { position: absolute; inset: 0; background: rgba(10,8,16,.52); }
+  .cap-sel {
+    position: absolute; left: 15%; top: 20%; width: 52%; height: 50%;
+    box-shadow: 0 0 0 9999px rgba(10,8,16,.52);
+    border: 1.5px solid rgba(255,255,255,.95);
+    background: transparent;
+  }
+  .cap-sel .handle { position:absolute; width:9px;height:9px;background:#fff;border:1px solid rgba(0,0,0,.25);border-radius:2px; }
+  .cap-sel .h-tl{left:-5px;top:-5px}.cap-sel .h-tr{right:-5px;top:-5px}
+  .cap-sel .h-bl{left:-5px;bottom:-5px}.cap-sel .h-br{right:-5px;bottom:-5px}
+  .cap-sel .h-t{left:50%;top:-5px;margin-left:-4.5px}.cap-sel .h-b{left:50%;bottom:-5px;margin-left:-4.5px}
+  .cap-sel .h-l{left:-5px;top:50%;margin-top:-4.5px}.cap-sel .h-r{right:-5px;top:50%;margin-top:-4.5px}
+  .cap-dimbadge {
+    position: absolute; top: -30px; left: 0;
+    background: var(--color-accent); color: #fff; font: 600 12px/1 var(--font-mono);
+    padding: 6px 9px; border-radius: 6px; letter-spacing: .04em; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  .cap-toolbar {
+    position: absolute; left: 50%; bottom: -1px; transform: translate(-50%, calc(100% + 12px));
+    display: flex; gap: 4px; padding: 6px;
+    background: rgba(30,28,34,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  .cap-sel .cap-toolbar { bottom: 0; }
+  .capbtn { width: 34px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: rgba(255,255,255,.82); }
+  .capbtn svg { width: 17px; height: 17px; }
+  .capbtn.on { background: var(--color-accent); color: #fff; }
+  .capbtn.go { background: var(--color-secondary); color:#fff; width: auto; padding: 0 12px; font-size: 12.5px; font-weight: 600; gap:6px; }
+  .cap-loupe {
+    position: absolute; right: 12%; bottom: 14%;
+    width: 128px; background: rgba(20,18,24,.9); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 12px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+  .cap-loupe .zoom { height: 92px; position: relative;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 11px, rgba(255,255,255,.06) 11px 12px),
+      repeating-linear-gradient(90deg, transparent 0 11px, rgba(255,255,255,.06) 11px 12px),
+      linear-gradient(135deg, #7c3f9e, #c2496a);
+  }
+  .cap-loupe .cross-h, .cap-loupe .cross-v { position:absolute; background: var(--color-accent); }
+  .cap-loupe .cross-h { left:0; right:0; top:50%; height:1.5px; margin-top:-.75px; }
+  .cap-loupe .cross-v { top:0; bottom:0; left:50%; width:1.5px; margin-left:-.75px; }
+  .cap-loupe .read { padding: 7px 9px; font: 500 10.5px/1.5 var(--font-mono); color: rgba(255,255,255,.9); border-top: 1px solid rgba(255,255,255,.1); }
+  .cap-loupe .read .val { color: var(--color-accent); }
+  .cap-hint {
+    position: absolute; left: 50%; top: 16px; transform: translateX(-50%);
+    font: 500 12px/1 var(--font-ui); color: rgba(255,255,255,.85);
+    background: rgba(20,18,24,.6); padding: 7px 13px; border-radius: 20px; backdrop-filter: blur(10px);
+  }
+  .cap-hint kbd { font-family: var(--font-mono); background: rgba(255,255,255,.16); padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- Screen 3: editor ---------- */
+  .editorwin { max-width: 900px; }
+  .canvas {
+    position: relative; height: 460px; background: var(--canvas-void);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  /* faux captured screenshot */
+  .shot {
+    width: 74%; border-radius: 9px; overflow: hidden; box-shadow: 0 18px 44px -12px rgba(0,0,0,.5);
+    background: #fff; transform: translateY(-6px);
+  }
+  .shot .shot-bar { height: 30px; background: linear-gradient(#fafafa,#efefef); border-bottom:1px solid #e2e2e2; display:flex; align-items:center; gap:6px; padding:0 11px; }
+  .shot .shot-bar i { width:9px;height:9px;border-radius:50%; }
+  .shot .shot-body { display: grid; grid-template-columns: 128px 1fr; height: 232px; background:#fff; }
+  .shot .side { background:#f5f4f8; border-right:1px solid #ececf2; padding:12px 10px; display:flex; flex-direction:column; gap:9px; }
+  .shot .side .row { height:9px; border-radius:4px; background:#e2e0ea; }
+  .shot .side .row.s { width:64%; }
+  .shot .main { padding:16px; display:flex; flex-direction:column; gap:11px; }
+  .shot .main .h { height:15px; width:52%; border-radius:5px; background:#33313a; }
+  .shot .main .l { height:9px; border-radius:4px; background:#e6e4ee; }
+  .shot .main .l.a{width:92%}.shot .main .l.b{width:78%}.shot .main .l.c{width:85%}
+  .shot .main .box { margin-top:6px; height:66px; border-radius:8px; background:linear-gradient(120deg,#eef,#f6eef6); border:1px solid #e7e3ee; }
+
+  /* annotations overlaid on the shot */
+  .anno-rect {
+    position: absolute; left: 30%; top: 41%; width: 26%; height: 20%;
+    border: 6px solid var(--color-accent); border-radius: 3px; box-sizing: border-box;
+  }
+  .anno-arrow { position: absolute; left: 60%; top: 24%; width: 130px; height: 90px; overflow: visible; }
+  .editor-toolbar {
+    position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 7px;
+    background: rgba(38,37,42,.72); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 15px;
+    box-shadow: 0 16px 40px -8px rgba(0,0,0,.55);
+  }
+  :root[data-theme="light"] .editor-toolbar, :root:not([data-theme]) .editor-toolbar { }
+  .tgroup { display: flex; gap: 3px; align-items: center; }
+  .tdiv { width: 1px; height: 24px; background: rgba(255,255,255,.14); margin: 0 4px; }
+  .tbtn { width: 34px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: rgba(255,255,255,.8); cursor: default; }
+  .tbtn svg { width: 18px; height: 18px; }
+  .tbtn.on { background: var(--color-accent); color: #fff; box-shadow: 0 2px 8px rgba(214,59,34,.5); }
+  .tbtn.dim { color: rgba(255,255,255,.38); }
+  /* color + stroke controls (the new bit) */
+  .colorwell { display: flex; gap: 5px; align-items: center; padding: 0 3px; }
+  .dot { width: 17px; height: 17px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .dot.sel { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 0 3px rgba(0,0,0,.25); }
+  .stroke-pop { display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+  .stroke-pop .bar { background: #fff; border-radius: 4px; }
+  .zoombadge {
+    position: absolute; right: 14px; top: 48px;
+    font: 600 11.5px/1 var(--font-mono); color: var(--win-text-soft);
+    background: color-mix(in srgb, var(--win-bg) 70%, transparent); backdrop-filter: blur(8px);
+    padding: 6px 9px; border-radius: 7px; border: 1px solid var(--win-line);
+  }
+  .hud {
+    position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%);
+    background: rgba(20,18,16,.74); color: #fff; font-size: 13px; font-weight: 500;
+    padding: 9px 16px; border-radius: 11px; display:flex; align-items:center; gap:8px;
+    backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  .hud svg { width: 15px; height: 15px; color: #4ade80; }
+
+  /* ---------- Screen 4: preferences ---------- */
+  .prefswin { max-width: 480px; }
+  .prefsbody { padding: 22px 22px 18px; background: var(--win-bg); }
+  .pref-group { margin-bottom: 20px; }
+  .pref-group > .lbl { font: 600 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--win-text-soft); margin: 0 0 9px 2px; }
+  .pref-card { background: var(--win-raised); border: 1px solid var(--win-line); border-radius: 10px; overflow: hidden; }
+  .pref-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .pref-row + .pref-row { border-top: 1px solid var(--win-line); }
+  .pref-row .rlbl { font-size: 13.5px; }
+  .pref-row .rsub { font-size: 11.5px; color: var(--win-text-soft); }
+  .pref-row .push { margin-left: auto; }
+  .recorder {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--win-field); border: 1px solid var(--win-line); border-radius: 7px;
+    padding: 6px 11px; font: 600 12.5px/1 var(--font-mono); color: var(--win-text);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.05);
+  }
+  .recorder .rec-dot { width:7px;height:7px;border-radius:50%; background: var(--color-accent); }
+  .pathpill {
+    font: 500 12px/1 var(--font-mono); color: var(--win-text-soft);
+    max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align:left;
+  }
+  .btn-mac {
+    font: 500 12.5px/1 var(--font-ui); color: var(--win-text);
+    background: var(--win-field); border: 1px solid var(--win-line); border-radius: 7px;
+    padding: 6px 12px; box-shadow: 0 1px 1px rgba(0,0,0,.04);
+  }
+  .switch { width: 40px; height: 24px; border-radius: 13px; background: var(--color-secondary); position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .switch::after { content:""; position:absolute; width:20px;height:20px;border-radius:50%; background:#fff; top:2px; right:2px; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .pref-foot { margin-top: 6px; text-align: center; font: 500 11px/1.4 var(--font-mono); color: var(--win-text-soft); }
+
+  /* ---------- footer ---------- */
+  .footer { padding: 60px 0 80px; border-top: 1px solid var(--color-line); margin-top: 30px; color: var(--color-ink-soft); }
+  .footer .fgrid { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; align-items: flex-end; }
+  .footer h3 { font-family: var(--font-display); font-size: 24px; margin: 0 0 8px; color: var(--color-ink); letter-spacing: -.01em; }
+  .footer p { margin: 0; max-width: 52ch; font-size: 14px; }
+  .footer .sig { font: 500 12px/1 var(--font-mono); color: var(--color-ink-faint); }
+
+  @media (max-width: 860px) {
+    .lang-grid { grid-template-columns: 1fr; }
+    .notes { grid-template-columns: 1fr; }
+    .hero { padding: 60px 0 40px; }
+    .cap-loupe { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+  }
+</style>
+
+<!-- reusable logomark: screenshot marquee enclosing the dohyō ring / hinomaru -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="ss-mark">
+      <rect x="1.5" y="1.5" width="27" height="27" rx="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="7 5.5" opacity=".55"/>
+      <circle cx="15" cy="15" r="8.5" fill="var(--color-accent)"/>
+      <circle cx="15" cy="15" r="3.1" fill="#fff" opacity=".92"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 30 30" style="color:var(--color-ink)"><use href="#ss-mark"/></svg>
+    ShotSumo
+  </div>
+  <button class="theme-toggle" id="tt" aria-label="Toggle colour theme">◐ Theme</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero reveal">
+    <span class="eyebrow">Visual redesign · macOS 26</span>
+    <h1>A screenshot tool that<br>earns its place in the <em>menu bar.</em></h1>
+    <p class="lede">
+      ShotSumo captures fast and annotates faster — but today it looks like a debug build.
+      This is a ground-up visual pass: a floating glass toolbar, a proper capture overlay with a
+      live loupe, real colour &amp; stroke controls, and an identity drawn from the dohyō — the
+      sumo ring. Native to the bone, distinctive on purpose.
+    </p>
+    <div class="meta">
+      <span class="chip">Modeled on <b>Shottr</b> + <b>Lightshot</b></span>
+      <span class="chip"><b>4</b> screens</span>
+      <span class="chip">Light &amp; dark</span>
+      <span class="chip">Type: <b>New York</b> · <b>SF Pro</b> · <b>SF Mono</b></span>
+    </div>
+  </header>
+
+  <!-- ================= DESIGN LANGUAGE ================= -->
+  <section class="reveal">
+    <div class="sec-head">
+      <span class="sec-num">00</span>
+      <h2>Design language</h2>
+      <p class="push">The palette is the sumo ring: vermilion ink on warm clay, cooled by indigo.</p>
+    </div>
+    <div class="lang-grid">
+      <div class="card">
+        <h3>Palette</h3>
+        <div class="swatches">
+          <div class="sw"><div class="chipcolor" style="background:#D63B22"></div><div class="nm">Shu <span class="jp">朱</span></div><div class="hex">#D63B22 · accent / ink</div></div>
+          <div class="sw"><div class="chipcolor" style="background:#2C477C"></div><div class="nm">Ai <span class="jp">藍</span></div><div class="hex">#2C477C · secondary</div></div>
+          <div class="sw"><div class="chipcolor" style="background:#1B1915"></div><div class="nm">Sumi <span class="jp">墨</span></div><div class="hex">#1B1915 · ink black</div></div>
+          <div class="sw"><div class="chipcolor" style="background:#ECE7DE"></div><div class="nm">Kinari <span class="jp">生成</span></div><div class="hex">#ECE7DE · paper</div></div>
+          <div class="sw"><div class="chipcolor" style="background:#6A6459"></div><div class="nm">Nezumi <span class="jp">鼠</span></div><div class="hex">#6A6459 · neutral</div></div>
+          <div class="sw"><div class="chipcolor" style="background:#4ade80"></div><div class="nm">Success</div><div class="hex">#4ADE80 · semantic</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Type — the platform's own faces</h3>
+        <div class="type-rows">
+          <div class="type-row">
+            <div class="role">Display</div>
+            <div><div class="samp-display">Capture, mark, done.</div><div class="spec">New York · ui-serif · editorial headers only</div></div>
+          </div>
+          <div class="type-row">
+            <div class="role">UI</div>
+            <div><div class="samp-ui">Copy to clipboard</div><div class="spec">SF Pro · -apple-system · every control</div></div>
+          </div>
+          <div class="type-row">
+            <div class="role">Mono</div>
+            <div><div class="samp-mono">1024 × 640 · ⌘⇧9</div><div class="spec">SF Mono · dimensions, hotkeys, hex, version</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= SCREEN 1: MENU BAR ================= -->
+  <section class="screen reveal">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Menu bar</h2>
+      <p class="push">Same items, now with SF Symbols and inline shortcuts so the whole surface reads at a glance.</p>
+    </div>
+    <div class="stage checker">
+      <div class="desktopbar">
+        <div class="macmenubar">
+          <span class="sysglyph">􀛭</span>
+          <span class="sysglyph">􀙦</span>
+          <div class="active"><div class="statusicon"><svg width="15" height="15" viewBox="0 0 30 30" style="color:#fff"><use href="#ss-mark"/></svg></div></div>
+          <span class="sysglyph">10:24</span>
+        </div>
+        <div class="dropdown">
+          <div class="mi sel">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3"/></svg></span>
+            Capture Region <span class="kbd">⌘⇧9</span>
+          </div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></span>
+            Capture Window
+          </div>
+          <div class="mi sub">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></span>
+            Capture Full Screen <span class="kbd">›</span>
+          </div>
+          <div class="menu-div"></div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+            Preferences… <span class="kbd">⌘,</span>
+          </div>
+          <div class="menu-div"></div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
+            Quit ShotSumo <span class="kbd">⌘Q</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Legible icons</span><p>Every action gets an <b>SF Symbol</b> — the menu is scannable without reading each label.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Shortcuts inline</span><p>The live hotkey moves onto its row as a <b>right-aligned key cap</b>, mirroring native app menus.</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Brand in the bar</span><p>The status item is the <b>marque-ring mark</b> — recognisable at 16px, template-tinted by macOS.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= SCREEN 2: CAPTURE OVERLAY ================= -->
+  <section class="screen reveal">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Capture overlay</h2>
+      <p class="push">The single biggest upgrade: replace the bare system crosshair with a real selection HUD.</p>
+    </div>
+    <div class="stage">
+      <div class="captureframe">
+        <div class="cap-dim"></div>
+        <div class="cap-hint">Drag to select · <kbd>Space</kbd> pan · <kbd>esc</kbd> cancel</div>
+        <div class="cap-sel">
+          <div class="cap-dimbadge">1024 × 640</div>
+          <span class="handle h-tl"></span><span class="handle h-tr"></span><span class="handle h-bl"></span><span class="handle h-br"></span>
+          <span class="handle h-t"></span><span class="handle h-b"></span><span class="handle h-l"></span><span class="handle h-r"></span>
+          <div class="cap-toolbar">
+            <div class="capbtn on" title="Region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke-dasharray="3 2.5"/></svg></div>
+            <div class="capbtn" title="Window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></div>
+            <div class="capbtn" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></div>
+            <div class="capbtn go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Edit</div>
+          </div>
+        </div>
+        <div class="cap-loupe">
+          <div class="zoom"><span class="cross-h"></span><span class="cross-v"></span></div>
+          <div class="read">X <span class="val">312</span> &nbsp;Y <span class="val">208</span><br>#<span class="val">7C3F9E</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Live dimensions</span><p>A <b>W × H badge</b> in mono type tracks the selection — pixel-exact framing, the Lightshot signature.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Magnifier loupe</span><p>A <b>zoom + colour-picker</b> reads out X/Y and the hex under the crosshair, straight from Shottr.</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Mode toolbar</span><p>Switch region / window / full-screen without leaving the capture, then <b>Edit</b> hands off to the annotator.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= SCREEN 3: EDITOR ================= -->
+  <section class="screen reveal">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Annotation editor</h2>
+      <p class="push">The flat 44pt strip becomes a floating glass toolbar — and finally, colour &amp; stroke controls.</p>
+    </div>
+    <div class="stage">
+      <div class="macwin editorwin">
+        <div class="titlebar">
+          <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <div class="wintitle">ShotSumo — 1024 × 640</div>
+        </div>
+        <div class="canvas">
+          <div class="shot">
+            <div class="shot-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+            <div class="shot-body">
+              <div class="side"><div class="row"></div><div class="row s"></div><div class="row"></div><div class="row s"></div><div class="row"></div></div>
+              <div class="main"><div class="h"></div><div class="l a"></div><div class="l b"></div><div class="l c"></div><div class="box"></div></div>
+            </div>
+          </div>
+          <!-- annotations -->
+          <div class="anno-rect"></div>
+          <svg class="anno-arrow" viewBox="0 0 130 90" fill="none">
+            <path d="M6 6 C 60 10, 90 40, 116 78" stroke="var(--color-accent)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M116 78 L 98 70 M116 78 L 108 58" stroke="var(--color-accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="zoombadge">100 %</div>
+
+          <div class="hud">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+            Copied to clipboard
+          </div>
+
+          <!-- floating toolbar -->
+          <div class="editor-toolbar">
+            <div class="tgroup">
+              <div class="tbtn on" title="Rectangle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></div>
+              <div class="tbtn" title="Ellipse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg></div>
+              <div class="tbtn" title="Arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19L19 5M19 5h-8M19 5v8"/></svg></div>
+              <div class="tbtn" title="Blur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 4v16M14 4v16" opacity=".55"/></svg></div>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup colorwell" title="Colour">
+              <span class="dot sel" style="background:#D63B22"></span>
+              <span class="dot" style="background:#2C477C"></span>
+              <span class="dot" style="background:#F5A623"></span>
+              <span class="dot" style="background:#2FB463"></span>
+              <span class="dot" style="background:#1B1915"></span>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup stroke-pop" title="Stroke width">
+              <span class="bar" style="width:14px;height:3px;opacity:.6"></span>
+              <span class="bar" style="width:14px;height:6px"></span>
+              <span class="bar" style="width:14px;height:9px;opacity:.6"></span>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup">
+              <div class="tbtn" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-4"/></svg></div>
+              <div class="tbtn dim" title="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h4"/></svg></div>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup">
+              <div class="tbtn" title="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></div>
+              <div class="tbtn" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Floating glass bar</span><p>Tools live on a <b>translucent pill</b> over the canvas — grouped by job, not a chrome strip stealing height.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Colour &amp; stroke</span><p>The missing controls: a <b>colour well</b> and a <b>stroke-weight</b> switch. Red stays the default ink.</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Quiet feedback</span><p>Zoom is a corner badge; the <b>HUD toast</b> confirms copy/save and fades — same behaviour, refined.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- OUTDATED (2026-07-25): shipped Settings window uses the native+ skin — system chrome plus
+       System Settings-style icon plates per row and a vermilion switch tint; this
+       mockup was not redrawn. Source of truth = the app. -->
+  <!-- ================= SCREEN 4: PREFERENCES ================= -->
+  <section class="screen reveal">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Preferences</h2>
+      <p class="push">The 460pt form, restructured into grouped inset cards — the macOS 26 Settings idiom.</p>
+    </div>
+    <div class="stage">
+      <div class="macwin prefswin">
+        <div class="titlebar">
+          <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <div class="wintitle">Settings</div>
+        </div>
+        <div class="prefsbody">
+          <div class="pref-group">
+            <p class="lbl">Capture Hotkey</p>
+            <div class="pref-card">
+              <div class="pref-row">
+                <div><div class="rlbl">Capture region</div><div class="rsub">Global shortcut — works from any app</div></div>
+                <div class="push recorder"><span class="rec-dot"></span>⌘ ⇧ 9</div>
+              </div>
+            </div>
+          </div>
+          <div class="pref-group">
+            <p class="lbl">Save Location</p>
+            <div class="pref-card">
+              <div class="pref-row">
+                <div><div class="rlbl">Folder</div><div class="pathpill">~/Downloads/Screenshots</div></div>
+                <button class="btn-mac push">Change…</button>
+              </div>
+              <div class="pref-row">
+                <div><div class="rlbl">Reveal in Finder after save</div><div class="rsub">Jump to the file once it's written</div></div>
+                <div class="switch push"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pref-foot">ShotSumo 1.4.0 (build 212) · a1b2c3d</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Inset groups</span><p>Two labelled <b>rounded cards</b> replace a flat form — matches System Settings, easier to parse.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Rows carry context</span><p>Each control gets a <b>one-line subtitle</b>, so nothing needs a manual to understand.</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Version, quietly</span><p>Build string stays a <b>mono footnote</b> — present for support, out of the way otherwise.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="fgrid">
+      <div>
+        <h3>From debug build to design object.</h3>
+        <p>Four screens, one identity — native macOS materials, the dohyō palette, and the two controls
+        every rival ships that ShotSumo was missing. Ready to translate into SwiftUI / AppKit when you are.</p>
+      </div>
+      <div class="sig">ShotSumo · visual pitch · 2026</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // viewer theme toggle — stamps data-theme on :root (host toggle uses the same attribute)
+  (function () {
+    var btn = document.getElementById('tt');
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var cur = root.getAttribute('data-theme');
+      if (!cur) {
+        cur = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+
+    // gentle scroll reveal
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
+  })();
+</script>

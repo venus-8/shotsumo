@@ -1,0 +1,645 @@
+<!-- OUTDATED (2026-07-25): editor toolbar moved to the window top bar; source of truth = the app -->
+<!--
+  ShotSumo — shipping mockup (design-public/mockups-grok.html)
+
+  Status: layout the Swift app ships. mockups.html is the earlier aspirational board.
+  Source of truth for VALUES: ../design-system/tokens.json (same CSS aliases).
+  Last verified: 2026-07-24
+  Maintenance: update this file in the same PR as a UI change that moves this layout.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotSumo — shipping mockup</title>
+<style>
+  :root {
+    --font-display: ui-serif, "New York", Georgia, serif;
+    --font-ui: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+    --color-ground: #ECE7DE;
+    --color-surface: #F6F2EB;
+    --color-ink: #211E19;
+    --color-ink-soft: #6A6459;
+    --color-ink-faint: #98917F;
+    --color-line: #DBD4C7;
+    --color-accent: #D63B22;
+    --color-accent-deep: #B22E19;
+    --color-secondary: #2C477C;
+    --color-success: #4ADE80;
+    --anno-red: #D63B22;
+    --anno-blue: #2C477C;
+    --anno-amber: #F5A623;
+    --anno-green: #2FB463;
+    --anno-ink: #1B1915;
+
+    --win-bg: #ECECEC;
+    --win-raised: #F9F9F9;
+    --win-field: #FFFFFF;
+    --win-text: #1D1D1F;
+    --win-text-soft: #7A7A7E;
+    --win-line: #D8D8D8;
+    --win-titlebar: linear-gradient(#F6F6F6, #ECECEC);
+    --win-shadow: 0 22px 60px -18px rgba(30,26,20,.45), 0 2px 8px rgba(30,26,20,.14);
+    --menu-material: rgba(246,245,243,.72);
+    --menu-hover: #2C477C;
+    --menu-text: #1D1D1F;
+    --canvas-void: #d9d5cd;
+
+    --radius-toolbar: 15px;
+    --radius-button: 8px;
+    --radius-field: 7px;
+    --radius-window: 12px;
+    --size-toolbar-button: 34px;
+    --size-menu-icon: 17px;
+    --size-symbol: 15px;
+    --stroke-thin: 3px;
+    --stroke-medium: 6px;
+    --stroke-thick: 9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-ground: #17150F; --color-surface: #201E16; --color-ink: #F2ECDD;
+      --color-ink-soft: #A69D89; --color-ink-faint: #736C5B; --color-line: #322E23;
+      --color-accent: #F1543A; --color-accent-deep: #D6412A; --color-secondary: #7C99DB;
+      --win-bg: #2A2A2E; --win-raised: #333338; --win-field: #1E1E22;
+      --win-text: #ECECEC; --win-text-soft: #9A9AA0; --win-line: #3C3C42;
+      --win-titlebar: linear-gradient(#37373C, #2C2C31);
+      --win-shadow: 0 24px 64px -18px rgba(0,0,0,.7);
+      --menu-material: rgba(42,42,46,.78); --menu-hover: #3268D6; --menu-text: #ECECEC;
+      --canvas-void: #131217;
+    }
+  }
+  :root[data-theme="light"] {
+    --color-ground:#ECE7DE;--color-surface:#F6F2EB;--color-ink:#211E19;--color-ink-soft:#6A6459;
+    --color-ink-faint:#98917F;--color-line:#DBD4C7;--color-accent:#D63B22;--color-secondary:#2C477C;
+    --win-bg:#ECECEC;--win-raised:#F9F9F9;--win-field:#FFF;--win-text:#1D1D1F;--win-text-soft:#7A7A7E;
+    --win-line:#D8D8D8;--menu-material:rgba(246,245,243,.72);--menu-hover:#2C477C;--menu-text:#1D1D1F;
+    --canvas-void:#d9d5cd;
+  }
+  :root[data-theme="dark"] {
+    --color-ground:#17150F;--color-surface:#201E16;--color-ink:#F2ECDD;--color-ink-soft:#A69D89;
+    --color-ink-faint:#736C5B;--color-line:#322E23;--color-accent:#F1543A;--color-secondary:#7C99DB;
+    --win-bg:#2A2A2E;--win-raised:#333338;--win-field:#1E1E22;--win-text:#ECECEC;--win-text-soft:#9A9AA0;
+    --win-line:#3C3C42;--menu-material:rgba(42,42,46,.78);--menu-hover:#3268D6;--menu-text:#ECECEC;
+    --canvas-void:#131217;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--color-ground); color: var(--color-ink);
+    font-family: var(--font-ui); -webkit-font-smoothing: antialiased; line-height: 1.55;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 36px 24px 80px; }
+  header.hero { margin-bottom: 36px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--color-line);
+    background: var(--color-surface); color: var(--color-ink-soft);
+  }
+  .badge.grok { background: var(--color-accent); color: #fff; border-color: transparent; }
+  .badge.warn { background: #F5A62322; color: #A66A00; border-color: #F5A62355; }
+  h1 { font-family: var(--font-display); font-size: 34px; letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+  h1 em { font-style: italic; color: var(--color-accent); }
+  .lede { color: var(--color-ink-soft); max-width: 62ch; margin: 0 0 16px; font-size: 15.5px; }
+  .diffbox {
+    border: 1px solid var(--color-line); border-left: 4px solid var(--color-accent);
+    background: var(--color-surface); border-radius: 10px; padding: 14px 16px; margin: 18px 0 0;
+    font-size: 13.5px; color: var(--color-ink-soft);
+  }
+  .diffbox strong { color: var(--color-ink); }
+  .diffbox code { font-family: var(--font-mono); font-size: 12px; background: var(--color-ground); padding: 1px 5px; border-radius: 4px; }
+  .tt {
+    margin-left: auto; cursor: pointer; border: 1px solid var(--color-line); background: var(--color-surface);
+    border-radius: 8px; padding: 7px 12px; font: 600 12px/1 var(--font-mono); color: var(--color-ink);
+  }
+
+  .screen { margin: 48px 0; }
+  .sec-head { margin-bottom: 16px; }
+  .sec-num { font: 600 11px/1 var(--font-mono); letter-spacing: .12em; color: var(--color-accent); text-transform: uppercase; }
+  .sec-head h2 { font-family: var(--font-display); font-size: 26px; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .sec-head p { margin: 0; color: var(--color-ink-soft); max-width: 62ch; }
+  .stage {
+    background:
+      linear-gradient(45deg, var(--canvas-void) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--canvas-void) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--canvas-void) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--canvas-void) 75%);
+    background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: color-mix(in srgb, var(--color-ground) 70%, var(--canvas-void));
+    border: 1px solid var(--color-line); border-radius: 16px; padding: 28px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  @media (max-width: 760px) { .notes { grid-template-columns: 1fr; } }
+  .note {
+    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 12px; padding: 12px 14px;
+    font-size: 13px; color: var(--color-ink-soft);
+  }
+  .note .k { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-ink); margin-bottom: 4px; font-size: 13px; }
+  .note .n {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent); color: #fff;
+    font: 700 10px/18px var(--font-mono); text-align: center;
+  }
+  .note p { margin: 0; }
+  .rule { border: none; border-top: 1px solid var(--color-line); margin: 40px 0; }
+
+  /* mac window chrome */
+  .macwin {
+    background: var(--win-bg); border-radius: var(--radius-window); box-shadow: var(--win-shadow);
+    border: 1px solid var(--win-line); overflow: hidden; width: 100%; max-width: 720px;
+  }
+  .titlebar {
+    height: 38px; background: var(--win-titlebar); border-bottom: 1px solid var(--win-line);
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; position: relative;
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights .r { background: #FF5F57; } .lights .y { background: #FEBC2E; } .lights .g { background: #28C840; }
+  .wintitle {
+    position: absolute; left: 0; right: 0; text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--win-text-soft); pointer-events: none;
+  }
+
+  /* ---- Menu ---- */
+  .desktopbar { width: 340px; max-width: 100%; }
+  .macmenubar {
+    height: 26px; border-radius: 8px 8px 0 0; background: var(--menu-material);
+    border: 1px solid var(--win-line); border-bottom: none;
+    display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 12px; color: var(--menu-text);
+  }
+  .statusicon {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--color-secondary);
+    display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700;
+  }
+  .dropdown {
+    background: var(--menu-material); border: 1px solid var(--win-line); border-radius: 11px;
+    box-shadow: 0 12px 34px -10px rgba(20,18,14,.4); padding: 6px; color: var(--menu-text); margin-top: 8px;
+  }
+  .mi { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; font-size: 13.5px; }
+  .mi .ico { width: 17px; height: 17px; color: var(--win-text-soft); flex-shrink: 0; }
+  .mi .kbd { margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--win-text-soft); white-space: nowrap; }
+  .mi.sel { background: var(--menu-hover); color: #fff; }
+  .mi.sel .ico, .mi.sel .kbd { color: rgba(255,255,255,.88); }
+  .mi .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-div { height: 1px; background: var(--win-line); margin: 6px 8px; }
+  .callout-flat {
+    margin-top: 10px; font: 500 11.5px/1.4 var(--font-mono); color: var(--color-ink-soft);
+    background: var(--color-surface); border: 1px dashed var(--color-line); border-radius: 8px; padding: 8px 10px;
+  }
+
+  /* ---- Capture (NOT shipping) ---- */
+  .skip {
+    border: 2px dashed var(--color-line); border-radius: 14px; padding: 28px 22px;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent); text-align: center; max-width: 560px;
+  }
+  .skip h3 { margin: 0 0 8px; font-size: 17px; }
+  .skip p { margin: 0; color: var(--color-ink-soft); font-size: 13.5px; max-width: 48ch; margin-inline: auto; }
+  .skip .tag {
+    display: inline-block; margin-bottom: 12px; font: 700 10px/1 var(--font-mono); letter-spacing: .1em;
+    text-transform: uppercase; color: #A66A00; background: #F5A62322; border: 1px solid #F5A62355;
+    padding: 5px 9px; border-radius: 999px;
+  }
+
+  /* ---- Editor ---- */
+  .editor { max-width: 720px; width: 100%; }
+  .editor-body {
+    position: relative; height: 340px; background: var(--canvas-void); overflow: hidden;
+  }
+  .fake-shot {
+    position: absolute; inset: 24px 40px 24px 40px;
+    background:
+      linear-gradient(180deg, #f4f1ea 0%, #e8e2d6 100%);
+    border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,.18);
+  }
+  .fake-shot .side { position: absolute; left: 0; top: 0; bottom: 0; width: 28%; background: #ddd6c8; border-right: 1px solid #cfc6b6; }
+  .fake-shot .main { position: absolute; left: 32%; right: 6%; top: 12%; }
+  .fake-shot .h { height: 10px; width: 55%; background: #b8ae9c; border-radius: 3px; margin-bottom: 10px; }
+  .fake-shot .l { height: 6px; background: #c9c0b0; border-radius: 2px; margin-bottom: 7px; }
+  .fake-shot .l.a { width: 90%; } .fake-shot .l.b { width: 72%; } .fake-shot .l.c { width: 80%; }
+  .anno-rect {
+    position: absolute; left: 38%; top: 38%; width: 22%; height: 18%;
+    border: 6px solid var(--anno-red); border-radius: 2px; box-sizing: border-box;
+  }
+  .zoombadge {
+    position: absolute; right: 12px; top: 12px;
+    font: 600 11px/1 var(--font-mono); color: var(--win-text-soft);
+    background: color-mix(in srgb, var(--win-bg) 75%, transparent); backdrop-filter: blur(8px);
+    padding: 6px 9px; border-radius: var(--radius-field); border: 1px solid var(--win-line);
+  }
+  .hud {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    background: rgba(20,18,16,.74); color: #fff; font-size: 13px; font-weight: 500;
+    padding: 9px 16px; border-radius: 11px; display: flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0,0,0,.4); white-space: nowrap;
+  }
+  .hud .tick { width: 15px; height: 15px; color: var(--color-success); }
+
+  /* toolbar STRIP under canvas — not floating over image */
+  .toolbar-strip {
+    height: 58px; display: flex; align-items: center; justify-content: center;
+    background: var(--win-bg); border-top: 1px solid var(--win-line);
+  }
+  .editor-toolbar {
+    display: flex; align-items: center; gap: 6px; padding: 7px;
+    background: rgba(38,37,42,.72); backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-toolbar);
+    box-shadow: 0 8px 24px -8px rgba(0,0,0,.4); color: rgba(255,255,255,.88);
+  }
+  :root[data-theme="light"] .editor-toolbar,
+  :root:not([data-theme]) .editor-toolbar {
+    background: rgba(246,245,243,.82); color: var(--color-ink);
+    border-color: rgba(0,0,0,.08); box-shadow: 0 6px 18px -8px rgba(0,0,0,.2);
+  }
+  .tgroup { display: flex; gap: 3px; align-items: center; }
+  .tdiv { width: 1px; height: 24px; background: currentColor; opacity: .18; margin: 0 4px; }
+  .tbtn {
+    width: var(--size-toolbar-button); height: var(--size-toolbar-button);
+    border-radius: var(--radius-button); display: grid; place-items: center; position: relative;
+  }
+  .tbtn svg, .tbtn .glyph { width: 18px; height: 18px; }
+  .tbtn.on { background: var(--color-accent); color: #fff; box-shadow: 0 2px 8px rgba(214,59,34,.45); }
+  .tbtn:hover { background: rgba(128,128,128,.15); }
+  .tbtn.on:hover { background: var(--color-accent); }
+  /* tooltip affordance (static demo) */
+  .tbtn[data-tip]::after {
+    content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%); white-space: nowrap;
+    background: rgba(20,18,16,.92); color: #fff; font: 500 11px/1 var(--font-ui);
+    padding: 5px 8px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .12s;
+    z-index: 5;
+  }
+  .tbtn[data-tip]:hover::after { opacity: 1; }
+  .colorwell { display: flex; gap: 5px; align-items: center; padding: 0 3px; }
+  .dot {
+    width: 17px; height: 17px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 20%, transparent);
+  }
+  .dot.sel { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ink) 85%, transparent); }
+  .stroke-pop { display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+  .stroke-pop .bar {
+    width: 14px; border-radius: 4px;
+    background: var(--color-ink); /* NOT white — readable on light glass */
+  }
+  .stroke-pop .bar.dim { opacity: .4; }
+  .stroke-pop .bar.sel { opacity: 1; }
+
+  /* custom glyphs (match ToolbarIcons.swift) */
+  .glyph-pixelate, .glyph-floppy { display: block; width: 18px; height: 18px; }
+
+  /* ---- Preferences ---- */
+  .prefswin { max-width: 480px; }
+  .prefsbody { padding: 22px 22px 18px; background: var(--win-bg); }
+  .pref-group { margin-bottom: 20px; }
+  .pref-group > .lbl {
+    font: 600 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--win-text-soft); margin: 0 0 9px 2px;
+  }
+  .pref-card { background: var(--win-raised); border: 1px solid var(--win-line); border-radius: 10px; overflow: hidden; }
+  .pref-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .pref-row + .pref-row { border-top: 1px solid var(--win-line); }
+  .pref-row .rlbl { font-size: 13.5px; color: var(--win-text); }
+  .pref-row .rsub { font-size: 11.5px; color: var(--win-text-soft); }
+  .pref-row .push { margin-left: auto; }
+  .recorder {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--win-field); border: 1px solid var(--win-line); border-radius: 7px;
+    padding: 6px 11px; font: 600 12.5px/1 var(--font-mono); color: var(--win-text);
+  }
+  .btn-mac {
+    font: 500 12.5px/1 var(--font-ui); color: var(--win-text);
+    background: var(--win-field); border: 1px solid var(--win-line); border-radius: 7px; padding: 6px 12px;
+  }
+  .switch {
+    width: 40px; height: 24px; border-radius: 13px; background: var(--color-secondary); position: relative;
+  }
+  .switch::after {
+    content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; top: 2px; right: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .pref-foot {
+    margin-top: 10px; text-align: center; font: 500 11px/1.4 var(--font-mono); color: var(--win-text-soft);
+    cursor: pointer; user-select: none; padding: 6px; border-radius: 8px;
+  }
+  .pref-foot:hover { background: color-mix(in srgb, var(--color-secondary) 12%, transparent); color: var(--win-text); }
+  .pref-foot .hint { display: block; font-size: 10px; opacity: .7; margin-top: 3px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+  .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--color-line); color: var(--color-ink-soft); font-size: 13px; }
+  .footer code { font-family: var(--font-mono); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge-row">
+      <span class="badge grok">Shipping</span>
+      <span class="badge">as-implemented 2026-07-24</span>
+      <span class="badge warn">not the earlier board</span>
+      <button class="tt" id="tt" type="button">Toggle light / dark</button>
+    </div>
+    <h1>Layout as it <em>ships</em> in the app.</h1>
+    <p class="lede">
+      The earlier board is <code>mockups.html</code> (includes an aspirational capture overlay).
+      This file records the layout, chrome, and controls that landed in Swift.
+    </p>
+    <div class="diffbox">
+      <strong>Vs <code>mockups.html</code>:</strong>
+      no custom capture overlay (system <code>screencapture</code> stays) ·
+      toolbar in a <strong>reserved bottom strip</strong> (never covers canvas) ·
+      multi-display = <strong>flat menu rows</strong> (no nested submenu clip) ·
+      Save = <strong>floppy</strong>, Pixelate = <strong>mosaic</strong> (custom glyphs) ·
+      stroke bars use <strong>ink</strong> (not white-on-white) ·
+      hover tooltips · version footer <strong>click-to-copy</strong> ·
+      shortcuts by <strong>keyCode</strong> (RU layout safe).
+    </div>
+  </header>
+
+  <!-- ================= 01 MENU ================= -->
+  <section class="screen">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <h2>Menu bar</h2>
+      <p>SF Symbols on every row. Capture hotkey stays global (no menu key-equivalent). Multi-monitor = flat rows, live from <code>NSScreen.screens</code>.</p>
+    </div>
+    <div class="stage">
+      <div class="desktopbar">
+        <div class="macmenubar">
+          <span style="opacity:.5;font-size:12px">􀛭</span>
+          <div class="statusicon">S</div>
+          <span style="opacity:.5;font-size:12px">10:24</span>
+        </div>
+        <div class="dropdown">
+          <div class="mi sel">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3"/></svg></span>
+            <span class="lbl">Capture (⇧⌘9)</span>
+          </div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></span>
+            <span class="lbl">Capture Window</span>
+          </div>
+          <!-- FLAT rows — no nested submenu -->
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></span>
+            <span class="lbl">Capture Full Screen — Built-in Retina Display</span>
+          </div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></span>
+            <span class="lbl">Capture Full Screen — Studio Display</span>
+          </div>
+          <div class="menu-div"></div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+            <span class="lbl">Preferences…</span>
+            <span class="kbd">⌘,</span>
+          </div>
+          <div class="menu-div"></div>
+          <div class="mi">
+            <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
+            <span class="lbl">Quit ShotSumo</span>
+            <span class="kbd">⌘Q</span>
+          </div>
+        </div>
+        <div class="callout-flat">
+          Displays = live <code>NSScreen.screens</code> (not hardcoded). 1 screen → single “Capture Full Screen”. Nested submenu removed (clipped on small editor windows).
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Flat multi-display</span><p>One top-level row per monitor — names fit, no off-screen submenu.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Hotkey inline</span><p>Capture shows live shortcut; no menu key-equivalent (global handler only).</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>SF Symbols</span><p>viewfinder / macwindow / display / gearshape / quit.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= 02 CAPTURE — OUT ================= -->
+  <section class="screen">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <h2>Capture overlay</h2>
+      <p>Out of scope for this layout. System tool stays.</p>
+    </div>
+    <div class="stage">
+      <div class="skip">
+        <div class="tag">Out of scope — not shipping</div>
+        <h3>Still <code>/usr/sbin/screencapture -i</code></h3>
+        <p>
+          Dimension badge, loupe, and custom mode toolbar live only in the earlier board
+          (<code>mockups.html</code> screen 02). A real custom overlay needs ScreenCaptureKit —
+          a separate feature.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= 03 EDITOR ================= -->
+  <section class="screen">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <h2>Annotation editor</h2>
+      <p>
+        Glass pill in a <strong>reserved strip under the canvas</strong> (min window width ≈ toolbar).
+        Hover tooltips. Stroke bars use <code>Theme.Color.ink</code>. Save = floppy, Pixelate = mosaic.
+      </p>
+    </div>
+    <div class="stage">
+      <div class="macwin editor">
+        <div class="titlebar">
+          <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <div class="wintitle">ShotSumo</div>
+        </div>
+        <div class="editor-body">
+          <div class="fake-shot">
+            <div class="side"></div>
+            <div class="main">
+              <div class="h"></div>
+              <div class="l a"></div><div class="l b"></div><div class="l c"></div>
+            </div>
+            <div class="anno-rect"></div>
+          </div>
+          <div class="zoombadge">100%</div>
+          <div class="hud">
+            <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+            Copied to clipboard
+          </div>
+        </div>
+        <!-- STRIP — not over the image -->
+        <div class="toolbar-strip">
+          <div class="editor-toolbar">
+            <div class="tgroup">
+              <div class="tbtn on" data-tip="Rectangle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg>
+              </div>
+              <div class="tbtn" data-tip="Ellipse">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg>
+              </div>
+              <div class="tbtn" data-tip="Arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19L19 5M19 5h-8M19 5v8"/></svg>
+              </div>
+              <div class="tbtn" data-tip="Pixelate — redact a region (mosaic blur)">
+                <!-- custom mosaic glyph (ToolbarIcons.pixelate) -->
+                <svg class="glyph-pixelate" viewBox="0 0 18 18" aria-label="Pixelate">
+                  <rect x="1" y="1" width="16" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                  <g fill="currentColor">
+                    <rect x="3.2" y="3.2" width="2.6" height="2.6" opacity=".95"/>
+                    <rect x="6.2" y="3.2" width="2.6" height="2.6" opacity=".45"/>
+                    <rect x="9.2" y="3.2" width="2.6" height="2.6" opacity=".75"/>
+                    <rect x="12.2" y="3.2" width="2.6" height="2.6" opacity=".55"/>
+                    <rect x="3.2" y="6.2" width="2.6" height="2.6" opacity=".5"/>
+                    <rect x="6.2" y="6.2" width="2.6" height="2.6" opacity=".9"/>
+                    <rect x="9.2" y="6.2" width="2.6" height="2.6" opacity=".35"/>
+                    <rect x="12.2" y="6.2" width="2.6" height="2.6" opacity=".8"/>
+                    <rect x="3.2" y="9.2" width="2.6" height="2.6" opacity=".85"/>
+                    <rect x="6.2" y="9.2" width="2.6" height="2.6" opacity=".4"/>
+                    <rect x="9.2" y="9.2" width="2.6" height="2.6" opacity=".95"/>
+                    <rect x="12.2" y="9.2" width="2.6" height="2.6" opacity=".5"/>
+                    <rect x="3.2" y="12.2" width="2.6" height="2.6" opacity=".55"/>
+                    <rect x="6.2" y="12.2" width="2.6" height="2.6" opacity=".7"/>
+                    <rect x="9.2" y="12.2" width="2.6" height="2.6" opacity=".45"/>
+                    <rect x="12.2" y="12.2" width="2.6" height="2.6" opacity=".9"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup colorwell" title="Colour">
+              <span class="dot sel" style="background:var(--anno-red)" data-tip="Red"></span>
+              <span class="dot" style="background:var(--anno-blue)"></span>
+              <span class="dot" style="background:var(--anno-amber)"></span>
+              <span class="dot" style="background:var(--anno-green)"></span>
+              <span class="dot" style="background:var(--anno-ink)"></span>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup stroke-pop" title="Stroke width">
+              <span class="bar dim" style="height:var(--stroke-thin)" title="Thin"></span>
+              <span class="bar sel" style="height:var(--stroke-medium)" title="Medium"></span>
+              <span class="bar dim" style="height:var(--stroke-thick)" title="Thick"></span>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup">
+              <div class="tbtn" data-tip="Undo (⌘Z)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-4"/></svg>
+              </div>
+              <div class="tbtn" data-tip="Redo (⌘⇧Z)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h4"/></svg>
+              </div>
+            </div>
+            <div class="tdiv"></div>
+            <div class="tgroup">
+              <div class="tbtn" data-tip="Copy (⌘C)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+              </div>
+              <div class="tbtn" data-tip="Save (⌘S)">
+                <!-- custom floppy (ToolbarIcons.floppyDisk) -->
+                <svg class="glyph-floppy" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" aria-label="Save">
+                  <rect x="2" y="2" width="14" height="14" rx="1.6"/>
+                  <rect x="5" y="2" width="8" height="4"/>
+                  <rect x="5" y="10.5" width="8" height="3.5" rx="1"/>
+                  <circle cx="9" cy="7.2" r="1.6"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Strip, not overlay</span><p>Pill sits under the scroll view. Tiny captures get <code>contentMinSize</code> so tools never crush.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Glyphs + tips</span><p>Mosaic pixelate + floppy save; every control has a hover tooltip (⌘ chords listed).</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Keys / layout</span><p>⌘Z C S ± 0 via ANSI <code>keyCode</code> — works on Russian layout; toolbar refuses first responder.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= 04 PREFS ================= -->
+  <section class="screen">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <h2>Preferences</h2>
+      <p>Grouped inset cards + subtitles. Version footnote is <strong>click-to-copy</strong>.</p>
+    </div>
+    <div class="stage">
+      <div class="macwin prefswin">
+        <div class="titlebar">
+          <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <div class="wintitle">ShotSumo Settings</div>
+        </div>
+        <div class="prefsbody">
+          <div class="pref-group">
+            <p class="lbl">Capture Hotkey</p>
+            <div class="pref-card">
+              <div class="pref-row">
+                <div>
+                  <div class="rlbl">Capture region</div>
+                  <div class="rsub">Global shortcut — works from any app</div>
+                </div>
+                <div class="push recorder">⌘ ⇧ 9</div>
+              </div>
+            </div>
+          </div>
+          <div class="pref-group">
+            <p class="lbl">Save Location</p>
+            <div class="pref-card">
+              <div class="pref-row">
+                <div>
+                  <div class="rlbl">Folder</div>
+                  <div class="rsub" style="font-family:var(--font-mono);font-size:12px">~/Downloads</div>
+                </div>
+                <button class="btn-mac push" type="button">Change…</button>
+              </div>
+              <div class="pref-row">
+                <div>
+                  <div class="rlbl">Reveal in Finder after save</div>
+                  <div class="rsub">Jump to the file once it's written</div>
+                </div>
+                <div class="switch push"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pref-foot" title="Click to copy">
+            ShotSumo 0.5.0 (build 61) · 43ca39d
+            <span class="hint">click to copy version</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="k"><span class="n">1</span>Inset groups</span><p>Same structure as mockups.html screen 04 — hotkey + save location cards.</p></div>
+      <div class="note"><span class="k"><span class="n">2</span>Subtitles</span><p>One-line context under each control label.</p></div>
+      <div class="note"><span class="k"><span class="n">3</span>Copy version</span><p>Footer → pasteboard; brief “Copied to clipboard” feedback in app.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      <strong>Files:</strong>
+      Shipping layout → <code>design-public/mockups-grok.html</code> ·
+      Earlier board → <code>design-public/mockups.html</code> ·
+      Tokens → <code>design-system/tokens.json</code> ·
+      Swift mirror → <code>Sources/Design/Theme.swift</code>
+    </p>
+    <p style="margin-top:8px">Open in a browser · toggle light/dark. The capture overlay in mockups.html is not part of this layout.</p>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('tt').addEventListener('click', function () {
+    var root = document.documentElement;
+    var cur = root.getAttribute('data-theme');
+    if (!cur) {
+      cur = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  });
+</script>
+</body>
+</html>

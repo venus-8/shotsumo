@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Entitlements for the XCUITest *runner* (ShotSumoUITests-Runner.app), not for anything
+	     that ships. The runner is a sandboxed app in its own right — it always was, even before
+	     this file existed, because the UI-testing bundle inherits the app-under-test's
+	     entitlements when it declares none of its own. That is why it has a container at
+	     ~/Library/Containers/app.shotsumo.uitests.xctrunner, and why the suite's setUp failed
+	     with NSCocoaErrorDomain 513 until this file was added (issue #120's second act).
+
+	     Left sandboxed on purpose rather than switched off. Inside every sandbox container,
+	     Data/Downloads is a *symlink to the real ~/Downloads* — verified by inspection of the
+	     containers on disk — so the test host and the app under test were already naming the
+	     same physical directory. The only thing missing was permission to follow that symlink:
+	     the sandbox denies the write unless the process carries the downloads entitlement below.
+	     Turning the sandbox off for the runner would have worked too, but it swaps a sandbox
+	     entitlement (an implicit, promptless grant) for a TCC decision on a protected folder,
+	     which is the kind of thing that pops a dialog in the middle of a test run. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Same entitlement the app under test holds (see ShotSumo.entitlements). Both processes
+	     therefore reach the identical real ~/Downloads, which is what makes the suite's shared
+	     scratch directory — fixture PNG, command file, and the save target the app writes into —
+	     mutually readable and writable. Verified with a throwaway sandboxed binary: with this
+	     entitlement, create/read/write/list under the real ~/Downloads all succeed, including
+	     through another container's Data/Downloads symlink; without it, every one of them fails
+	     with NSCocoaErrorDomain 513 (EPERM), which is exactly the reported failure. -->
+	<key>com.apple.security.files.downloads.read-write</key>
+	<true/>
+</dict>
+</plist>

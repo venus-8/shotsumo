@@ -1,4 +1,5 @@
-# Reference .gitignore: Go + Swift + Node apps, OS/editor, secrets, AI tool dirs.
+# Reference base: ~/git/venus-8/backlog-v1 .gitignore (OS / editors / secrets /
+# Go / Node / Swift / AI tool dirs), plus ShotSumo-specific entries below.
 # Sources: github/gitignore (Go / Node / Swift) + sibling personal repos.
 
 # ---------------------------------------------------------------------------
@@ -165,3 +166,24 @@ grok/
 chatgpt/
 deepseek/
 deepsek/
+
+# Workshop files that must never ride a public copy of this folder
+# (opensource.md). Listed as files/dirs so an accidental drop is ignored.
+CLAUDE.md
+AGENTS.md
+claude-memory/
+docs/
+
+# ---------------------------------------------------------------------------
+# ShotSumo-specific
+# ---------------------------------------------------------------------------
+# xcodegen-generated project — regenerate with `xcodegen generate` from project.yml.
+ShotSumo.xcodeproj/
+
+# xcodegen-generated version xcconfig — rewritten by every generate; never hand-edited.
+Config/
+
+# Apple DEVELOPMENT_TEAM id. Lives next to project.yml only when a human puts it
+# there for local signing; never committed. In the private workshop the same id
+# lives one level up as `.signing-team` at the git root.
+.signing-team

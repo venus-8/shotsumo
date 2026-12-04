@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mandatory for Mac App Store distribution — guideline 2.4.5(i). -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The ONLY way this build reaches any save location (issue #166). There is no default
+	     folder any more: the first ⌘S with nothing configured presents the standard NSOpenPanel
+	     folder chooser (SettingsStore.outputFolder / OutputFolderPicker), and the choice is
+	     persisted as a security-scoped bookmark and re-resolved on every later save. App Review
+	     rejected build 165 under guideline 2.4.5(i) for the entitlement below being present with
+	     no matching functionality behind it — this one is what that functionality actually is. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- com.apple.security.files.downloads.read-write removed for 1.0.0 resubmission (issue
+	     #166): it backed a pre-set `~/Downloads` default the app no longer has, which is exactly
+	     what App Review flagged under guideline 2.4.5(i) — an entitlement with no corresponding
+	     functionality once the user-selected grant above is the only save path. It survives only
+	     in the DEBUG-only Resources/ShotSumo-Debug.entitlements, where `make e2e` still needs it
+	     to share a scratch directory with the XCUITest runner — see that file's comment, and
+	     project.yml's CODE_SIGN_ENTITLEMENTS split. -->
+	<!-- com.apple.security.network.client is absent (issue #385, 2026-11-28). It existed
+	     only for StoreKit. The purchase surface is compiled out of the default build, and an
+	     entitlement with no code behind it is the shape App Review rejected under 2.4.5(i). -->
+</dict>
+</plist>
