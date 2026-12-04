@@ -1,0 +1,59 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "0B028CA5-E785-4718-B1B7-0B66FDBB759D",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_applicationInternalID" : "6805872518",
+    "_developerTeamID" : "",
+    "_lastSynchronizedDate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "4D930EC4",
+      "localizations" : [],
+      "name" : "ShotSumo Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "EB93B6BB-9BE9-4C00-A63E-1533594A138D",
+          "introductoryOffer" : {
+            "internalID" : "80A2CA7E-21F9-4862-8769-AC99F3A441F5",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P2W"
+          },
+          "localizations" : [
+            {
+              "description" : "Pixelate, Spotlight, Step badges and AVIF/HEIC export.",
+              "displayName" : "ShotSumo Pro",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "app.shotsumo.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "ShotSumo Pro Yearly",
+          "subscriptionGroupID" : "4D930EC4",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

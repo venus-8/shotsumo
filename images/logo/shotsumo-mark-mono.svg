@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g id="sumo" fill="#000000">
+    <ellipse cx="548" cy="308" rx="20" ry="13" transform="rotate(-25 548 308)"/>
+    <circle cx="512" cy="365" r="62"/>
+    <ellipse cx="512" cy="545" rx="195" ry="160"/>
+    <path d="M 345 460 L 258 548 Q 246 594 298 608 L 350 548 Z"/>
+    <path d="M 679 460 L 766 548 Q 778 594 726 608 L 674 548 Z"/>
+    <path d="M 380 640 L 470 640 L 470 750 L 350 750 Q 350 690 380 640 Z"/>
+    <path d="M 644 640 L 554 640 L 554 750 L 674 750 Q 674 690 644 640 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mandatory for Mac App Store distribution — guideline 2.4.5(i). -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The NSOpenPanel folder grant (SettingsStore.outputFolder / OutputFolderPicker), persisted
+	     as a security-scoped bookmark once picked. Same entitlement as the Release build — see
+	     Resources/ShotSumo.entitlements for the full account. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- com.apple.security.network.client is absent here too (issue #385). The default
+	     Debug build does not compile StoreKit, so a Debug-only network grant would be the
+	     same empty entitlement. -->
+	<!-- DEBUG-ONLY (issue #166). This is the entitlement App Review rejected build 165 for
+	     shipping in Release with no matching functionality — it must never appear in a build that
+	     gets archived and submitted. It exists here solely so `make e2e` keeps working: the
+	     XCUITest runner and the app under test are two separately-sandboxed processes that can
+	     only reach one directory in common, the real ~/Downloads (its Data/Downloads container
+	     symlink specifically), which is what they use as their shared scratch directory for the
+	     fixture PNG, the command file, and the save target. See
+	     Resources/ShotSumoUITests.entitlements for the mechanism this pairs with, and
+	     project.yml's CODE_SIGN_ENTITLEMENTS split (Debug → this file, Release →
+	     ShotSumo.entitlements) for how the two builds stay separate. -->
+	<key>com.apple.security.files.downloads.read-write</key>
+	<true/>
+</dict>
+</plist>

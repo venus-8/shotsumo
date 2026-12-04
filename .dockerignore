@@ -1,0 +1,34 @@
+# Reference base: ~/git/venus-8/backlog-v1 .dockerignore, plus ShotSumo-specific.
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+.DS_Store
+.claude
+.cursor
+.grok
+.chatgpt
+.deepseek
+.deepsek
+claude
+cursor
+grok
+chatgpt
+deepseek
+deepsek
+docs
+claude-memory
+CLAUDE.md
+AGENTS.md
+
+# ShotSumo-specific: generated project, version xcconfig, build output, team id
+ShotSumo.xcodeproj
+Config
+DerivedData
+.build
+build
+.signing-team
+xcuserdata
+*.xcuserstate

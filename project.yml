@@ -1,0 +1,378 @@
+name: ShotSumo
+
+options:
+  bundleIdPrefix: app
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "27.0"
+  # Both hooks are the same script (see scripts/project-generation.sh):
+  #   preGenCommand  -> writes Config/Version.xcconfig with the git-derived MARKETING_VERSION /
+  #                     CURRENT_PROJECT_VERSION (see `configFiles` below).
+  #   postGenCommand -> stamps which project.yml the project came from, so the "Verify Generated
+  #                     Project" build phase can detect a stale project by CONTENT (xcodegen skips
+  #                     rewriting an unchanged .pbxproj, so mtime comparison gives false positives).
+  preGenCommand: ./scripts/project-generation.sh xcconfig
+  postGenCommand: ./scripts/project-generation.sh stamp
+
+# Version values are REAL BUILD SETTINGS, never a post-build plist patch. A post-build
+# `PlistBuddy` write would modify the bundle after code signing and invalidate the signature,
+# which fails archive validation — so `CFBundleShortVersionString` / `CFBundleVersion` have to
+# be correct at the moment Xcode generates the Info.plist. They therefore live in a generated
+# xcconfig (base configuration) rather than being hardcoded here:
+# `Config/Version.xcconfig` is rewritten by every `xcodegen generate` from `git describe --tags
+# --abbrev=0` and `git rev-list --count HEAD`, so a plain Xcode Archive ships the right version and
+# a monotonic build number with NO command-line override. Do NOT reintroduce MARKETING_VERSION or
+# CURRENT_PROJECT_VERSION under a target's `settings:` — a build setting written into the build
+# configuration overrides its base configuration, which would silently shadow the xcconfig.
+# `GitRevision` is NOT in this file — it stays a per-build dynamic value computed by the
+# "Stamp Info.plist from git" preBuildScripts phase below (it must reflect a dirty working tree
+# between generates, which a generate-time xcconfig bake cannot).
+configFiles:
+  Debug: Config/Version.xcconfig
+  Release: Config/Version.xcconfig
+
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    # Pinned exactly, and the pin carries its own history because each step was taken for a
+    # reason, not to be current:
+    #
+    # - 3.0.0 renamed `Name#defaultShortcut`/the `default:` init parameter to
+    #   `initialShortcut`/`initial:` — the only breaking change that ever touched us (see
+    #   Sources/App/Shortcuts.swift, which uses `initial:`).
+    # - 3.0.1 fixes an upstream Release-build crash under the Swift 6.3 compiler (also present in
+    #   3.0.0) — Swift 6.3.3 builds are not safe on 2.x. That crash fix is still why the floor is
+    #   3.0.1 and not lower.
+    # - 3.1.0 (2026-09-11, issue #352) is taken for three fixes that are this app's exact shape —
+    #   a menu-bar app whose only entry point is a global hotkey, with a `KeyboardShortcuts.Recorder`
+    #   in Preferences: function-key shortcuts not firing while a menu is open (upstream now runs a
+    #   second AppKit-level event monitor alongside the run-loop one, because menu tracking eats
+    #   some keys before AppKit dispatches them), laggy menu highlighting while a menu is open, and
+    #   the recorder refusing to re-record the shortcut already registered. Plus macOS 27
+    #   compatibility. Source-compatible: the 3.0.1...3.1.0 diff removes no public API — everything
+    #   it deletes (`takenByMainMenu`, `takenByMainMenuItems`, `menuItemsWithMatchingShortcut`) is
+    #   package-internal, and the additions (`Key.keysWithSynthesizedFunctionModifier`,
+    #   `Shortcut.removingSynthesizedFunctionModifier`) are new.
+    exactVersion: 3.1.0
+
+targets:
+  ShotSumo:
+    type: application
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      # Both test suites live under Sources/ to match Sources/App etc., but must not compile
+      # into the app target — only into ShotSumoUITests / ShotSumoUnitTests. Every new test
+      # directory needs its own line here: an omission is silent, and ships test code (and the
+      # XCTest link) inside the App Store binary.
+      - path: Sources
+        excludes:
+          - UITests/**
+          - UnitTests/**
+          - SoakTests/**
+      - Resources/Assets.xcassets
+      - path: THIRD-PARTY-NOTICES.md
+        buildPhase: resources
+      # Local StoreKit test configuration, wired into the scheme's Run action below (see
+      # `schemes.ShotSumo.run.storeKitConfiguration`). `buildPhase: none` on purpose: it exists so
+      # Xcode can list and edit it, and must NOT be copied into the app bundle — it describes
+      # products for the local test environment, not for the App Store.
+      - path: Resources/ShotSumo.storekit
+        buildPhase: none
+    dependencies:
+      - package: KeyboardShortcuts
+    info:
+      path: Resources/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleName: ShotSumo
+        CFBundleDisplayName: ShotSumo
+        CFBundleIconName: AppIcon
+        LSMinimumSystemVersion: "27.0"
+        # Required in the bundle by App Store validation (error 90242) — the primary
+        # category set in App Store Connect is a separate field and is NOT inherited by
+        # the app. The UTI must match that field, which is Utilities.
+        LSApplicationCategoryType: public.app-category.utilities
+        # CFBundleShortVersionString / CFBundleVersion are plain Xcode "$(VAR)" Info.plist
+        # variable substitution — the same mechanism already used two keys up for
+        # CFBundleExecutable/$(EXECUTABLE_NAME) and CFBundleIdentifier/$(PRODUCT_BUNDLE_IDENTIFIER)
+        # just above. MARKETING_VERSION / CURRENT_PROJECT_VERSION are real build settings baked
+        # into Config/Version.xcconfig at `xcodegen generate` time (see `configFiles` above) —
+        # Xcode substitutes them into the processed Info.plist wherever this literal text
+        # appears, including into the stamped derived copy the "Stamp Info.plist from git"
+        # phase below produces, since that phase copies this template verbatim before it
+        # touches anything.
+        #
+        # GitRevision stays a literal placeholder: it is a per-build dynamic value (must reflect a
+        # dirty working tree even between `xcodegen generate` runs), so it is patched into the
+        # derived copy by that same preBuildScripts phase, not read from a generate-time xcconfig.
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        GitRevision: "dev"
+        NSHumanReadableCopyright: "© 2026 Heaven8 Apps"
+        # Export-compliance declaration (issue #130). Answered in the bundle so App Store Connect
+        # stops asking the question by hand on every upload.
+        #
+        # Re-confirmed for 2.0 (issue #139), when StoreKit was the app's only outbound network
+        # access: `false` stays correct. The default build (issue #385) compiles StoreKit out
+        # and does not declare network.client; the declaration does not change. ShotSumo
+        # implements no encryption of its own. When StoreKit is compiled in, the only
+        # cryptography involved is the HTTPS and the JWS signature verification performed
+        # inside Apple's own StoreKit framework on Apple's behalf — encryption used solely
+        # through the operating system's own facilities is exempt. This is a legal
+        # declaration, not a build flag: if the app ever makes a network call of its own,
+        # re-derive rather than inherit.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.shotsumo
+        PRODUCT_NAME: ShotSumo
+        # PAID_SURFACE is unset (issue #385, 2026-11-28). Sources/Purchase/* and every
+        # `#if PAID_SURFACE` block compile out: no StoreKit, no paywall, no feature lock.
+        # EditorAccess.isAvailable is unconditionally true. Do not set the flag. The archive
+        # check still rejects a 1.x tag if someone turns it back on. The watermark that used
+        # to live behind this flag is gone (issue #206).
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Automatic signing. The team id is not stored in this file. Generate reads
+        # <git-toplevel>/.signing-team (or the DEVELOPMENT_TEAM environment variable) and
+        # writes DEVELOPMENT_TEAM into Config/Version.xcconfig, the base configuration from
+        # configFiles above. A stable team keeps the Screen Recording grant valid across
+        # rebuilds; switching teams invalidates it once. An unsigned compile check is
+        # CODE_SIGNING_ALLOWED=NO.
+        CODE_SIGN_STYLE: Automatic
+        # Hardened Runtime is required for notarization (Developer ID distribution), not for the
+        # Mac App Store — for MAS it is most likely optional. Enabled anyway, deliberately,
+        # because it costs nothing and removes an open question at archive time — not because a
+        # guideline compels it here.
+        ENABLE_HARDENED_RUNTIME: "YES"
+        # App Sandbox entitlements — see Resources/ShotSumo.entitlements for the granted list and
+        # why each one is there. ShotSumoUITests has an entitlements file of its own
+        # (Resources/ShotSumoUITests.entitlements): the XCUITest runner is a sandboxed app too —
+        # it inherits these entitlements when it declares none — and it needs the Downloads grant
+        # to share a scratch directory with the app under test. See that target below.
+        #
+        # CODE_SIGN_ENTITLEMENTS itself is set per-configuration below, not here (issue #166): App
+        # Review rejected build 165 because the shipped binary carried
+        # com.apple.security.files.downloads.read-write with no functionality behind it — it only
+        # ever backed a pre-set `~/Downloads` default, which is gone now that the first save
+        # always asks. Debug still needs that entitlement so `make e2e` can share a scratch
+        # directory with the XCUITest runner (Resources/ShotSumoUITests.entitlements), so the two
+        # configurations point at two different entitlements files instead of sharing one:
+        # Debug → Resources/ShotSumo-Debug.entitlements (has the grant), Release →
+        # Resources/ShotSumo.entitlements (does not — this is what actually gets archived).
+        # Processed plist is the stamped copy from the pre-build phase below, not
+        # Resources/Info.plist directly — stamping post-build doesn't survive incremental
+        # builds (Xcode restores the template over it). See README.md "Versioning".
+        INFOPLIST_FILE: $(DERIVED_FILE_DIR)/Info.plist
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Resources/ShotSumo-Debug.entitlements
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Resources/ShotSumo.entitlements
+    # Two phases: a guard that only STOPS a wrong build
+    # (never repairs it — by the time a script phase runs, Xcode has already read every build
+    # setting out of the project), then the one dynamic value that can't live in a generate-time
+    # xcconfig. MUST stay in this order: the guard has to run before anything else trusts the
+    # generated project or its baked version.
+    preBuildScripts:
+      # "Verify Generated Project" runs scripts/project-generation.sh check — staleness,
+      # xcconfig presence, archive-time version freshness, AND the PAID_SURFACE / pre-2.0 guard
+      # (the paid release must be tagged 2.0.0 or later; see the long comment in that script's
+      # cmd_check). Do not drop that guard when editing versioning: it fails ACTION=install and
+      # warns on routine builds when PAID_SURFACE is on at a major below 2.
+      - name: "Verify Generated Project"
+        script: |
+          #!/bin/sh
+          "${SRCROOT}/scripts/project-generation.sh" check
+        basedOnDependencyAnalysis: false
+      # Declares the stamped plist as an output so the build graph orders it before
+      # Process Info.plist. Always out-of-date on purpose: the git state it reads can
+      # change without the template changing, so dependency analysis alone would skip it.
+      #
+      # This phase writes GitRevision and NOTHING ELSE. CFBundleShortVersionString /
+      # CFBundleVersion are real build settings now (Config/Version.xcconfig, via `configFiles`
+      # above) and reach the processed Info.plist through ordinary Xcode "$(VAR)" substitution —
+      # see the template's own comment. GitRevision has no such build-setting equivalent and must
+      # reflect a dirty working tree even between `xcodegen generate` runs, so it stays a
+      # per-build PlistBuddy patch into the derived copy, same mechanism as before, just narrower.
+      - name: Stamp Info.plist from git
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(DERIVED_FILE_DIR)/Info.plist
+        script: |
+          set -eu
+          TEMPLATE="${SRCROOT}/Resources/Info.plist"
+          PLIST="${DERIVED_FILE_DIR}/Info.plist"
+          if [ ! -f "${TEMPLATE}" ]; then
+            echo "error: Info.plist template not found at ${TEMPLATE}" >&2
+            exit 1
+          fi
+          mkdir -p "${DERIVED_FILE_DIR}"
+          cp "${TEMPLATE}" "${PLIST}"
+          REV=$(git -C "${SRCROOT}" rev-parse --short HEAD 2>/dev/null || echo "unknown")
+          if [ -n "$(git -C "${SRCROOT}" status --porcelain 2>/dev/null)" ]; then
+            REV="${REV}-dirty"
+          fi
+          if [ -z "${REV}" ]; then REV="unknown"; fi
+          /usr/libexec/PlistBuddy -c "Set :GitRevision ${REV}" "${PLIST}" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Add :GitRevision string ${REV}" "${PLIST}"
+          echo "ShotSumo rev ${REV} (version/build come from Config/Version.xcconfig)"
+
+  # In-process unit suite, driven by `make test` (issue #157). This is the routine check: it
+  # needs no system automation grant and never touches the keyboard or the mouse, so unlike the
+  # XCUITest suite below it can be run on every change.
+  #
+  # `TEST_HOST` is the whole point of the target. A hosted unit bundle is loaded *into* a real,
+  # signed, sandboxed ShotSumo process, so the tests run with the app's identity, its entitlements
+  # and its container. That removes the two-sandboxes problem the XCUITest suite has to work
+  # around — two processes with separate containers that cannot see each other's files unless the
+  # exchange goes through `~/Downloads` (issue #120; see Resources/ShotSumoUITests.entitlements
+  # for the full account). An in-process test simply *is* the app: it writes into the app's own
+  # temporary directory and calls the production types directly.
+  #
+  # `BUNDLE_LOADER` points at the same binary so the test code can link against the app's symbols,
+  # which is what makes `@testable import ShotSumo` work. No entitlements file: a loadable bundle
+  # is not a main executable, so entitlements on it would be ignored — the host's are what apply.
+  #
+  # `bundle.unit-test`, not `bundle.unit-testing`: XcodeGen takes the Xcode product type with
+  # `com.apple.product-type.` stripped, and the unit-test one is
+  # `com.apple.product-type.bundle.unit-test` while the UI-test one below really is
+  # `…bundle.ui-testing`. The near-miss fails the spec parse outright rather than silently.
+  ShotSumoUnitTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/UnitTests
+    dependencies:
+      - target: ShotSumo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.shotsumo.unittests
+        PRODUCT_NAME: ShotSumoUnitTests
+        # Same as the app target (issue #385): PAID_SURFACE is unset, so the access-gate
+        # tests compile away. PurchaseSurfaceOffTests fails if a build sets the flag.
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: "YES"
+        CODE_SIGN_STYLE: Automatic
+        MACOSX_DEPLOYMENT_TARGET: "27.0"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/ShotSumo.app/Contents/MacOS/ShotSumo
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  # Long-running memory soak suite, driven by `make soak` (issue #241). Hosted exactly like
+  # ShotSumoUnitTests above — same TEST_HOST/BUNDLE_LOADER pair, PAID_SURFACE unset on both
+  # (issue #385), no entitlements file of its own — because the whole point is to measure the footprint of the
+  # process the production types actually allocate in. A second-process design could measure
+  # nothing at all.
+  #
+  # **It is deliberately absent from the `ShotSumo` scheme's test action below**, and has a scheme
+  # of its own (`ShotSumoSoak`) instead. That is the difference between this suite and the XCUITest
+  # one: `xcodebuild test` on the `ShotSumo` scheme already drags the focus-stealing UI suite in
+  # behind it, and a suite whose default run is a minute — and whose real run is half an hour —
+  # must not be a third thing that happens to anyone who forgets `-only-testing`. `make test` stays
+  # correct for the same reason, without needing to know this target exists.
+  #
+  # `Sources/UnitTests/TestSupport.swift` is compiled in as a second source, not copied: it owns
+  # capture-and-restore of the two pieces of real global state a hosted test borrows
+  # (UserDefaults.standard and NSPasteboard.general) and the shared image fixture. Duplicating that
+  # would mean two copies of the code that protects the owner's clipboard and preferences, which is
+  # exactly the code that must not drift. The app target excludes `UnitTests/**` and `SoakTests/**`
+  # alike, so neither ships.
+  ShotSumoSoakTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/SoakTests
+      - Sources/UnitTests/TestSupport.swift
+    dependencies:
+      - target: ShotSumo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.shotsumo.soaktests
+        PRODUCT_NAME: ShotSumoSoakTests
+        # Same as the app target (issue #385): PAID_SURFACE is unset. The soak sources
+        # are not behind the flag. Do not set it here alone.
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: "YES"
+        CODE_SIGN_STYLE: Automatic
+        MACOSX_DEPLOYMENT_TARGET: "27.0"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/ShotSumo.app/Contents/MacOS/ShotSumo
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  # XCUITest e2e suite, driven by `make e2e`. Steals keyboard/mouse focus, so it's run on
+  # demand only, not as part of routine builds. Since #157 it holds only what needs a user acting
+  # on screen — the editor appearing, and mouse-driven drawing. Everything that could be asserted
+  # without a second process driving the UI moved to ShotSumoUnitTests above. See Sources/UITests/.
+  ShotSumoUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/UITests
+    dependencies:
+      - target: ShotSumo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.shotsumo.uitests
+        PRODUCT_NAME: ShotSumoUITests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: "YES"
+        CODE_SIGN_STYLE: Automatic
+        MACOSX_DEPLOYMENT_TARGET: "27.0"
+        # The runner is sandboxed whether or not this line is here — with no entitlements file of
+        # its own it simply inherits the app's, container and all. Naming a file makes that
+        # explicit and adds the one grant the suite needs: read-write access to the real
+        # ~/Downloads, the only directory both processes can reach without an NSOpenPanel grant.
+        # Without it the runner cannot even create its own scratch directory (NSCocoaErrorDomain
+        # 513) — see Resources/ShotSumoUITests.entitlements for the full reasoning and the
+        # evidence behind it.
+        CODE_SIGN_ENTITLEMENTS: Resources/ShotSumoUITests.entitlements
+
+
+schemes:
+  ShotSumo:
+    build:
+      targets:
+        ShotSumo: all
+        ShotSumoUnitTests: [test]
+        ShotSumoUITests: [test]
+    run:
+      config: Debug
+      # StoreKit Testing in Xcode: the Run action serves products locally from
+      # Resources/ShotSumo.storekit instead of talking to the App Store, so purchase / trial /
+      # restore / expiry / refund can all be exercised without a paid account or a sandbox tester.
+      # XcodeGen key confirmed against its ProjectSpec docs (Scheme > Run > storeKitConfiguration,
+      # a String path) — the generated scheme carries a StoreKitConfigurationFileReference.
+      storeKitConfiguration: Resources/ShotSumo.storekit
+    # Both suites are attached to the scheme's test action so either can be selected with
+    # `-only-testing:`, which is exactly what `make test` and `make e2e` do. A bare
+    # `xcodebuild test` on this scheme runs BOTH — including the XCUITest suite, which steals
+    # focus and needs an automation grant — so always name the suite you mean.
+    test:
+      config: Debug
+      targets:
+        - ShotSumoUnitTests
+        - ShotSumoUITests
+
+  # The soak suite's own scheme (issue #241), and the reason it is a separate one: attaching
+  # ShotSumoSoakTests to the test action above would make a bare `xcodebuild test` run a suite that
+  # takes a minute by default and half an hour when asked to. `make soak` names this scheme; nothing
+  # else does, and `make test` is unaffected by its existence.
+  #
+  # Serial and in a fixed order, stated rather than inherited: the budget in `SOAK_MINUTES` is split
+  # evenly across the scenarios, and a parallelised run would fork test hosts whose footprints are
+  # separate processes — the one measurement this suite makes would stop meaning anything.
+  ShotSumoSoak:
+    build:
+      targets:
+        ShotSumo: all
+        ShotSumoSoakTests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: ShotSumoSoakTests
+          parallelizable: false
+          randomExecutionOrder: false

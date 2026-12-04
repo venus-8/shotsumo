@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6D5DF6"/>
+      <stop offset="100%" stop-color="#3B2FA0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="188" ry="188" fill="url(#bg)"/>
+
+  <g stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" fill="none" opacity="0.95">
+    <path d="M 210 300 L 210 214 L 296 214"/>
+    <path d="M 728 214 L 814 214 L 814 300"/>
+    <path d="M 210 724 L 210 810 L 296 810"/>
+    <path d="M 728 810 L 814 810 L 814 724"/>
+  </g>
+
+  <g id="sumo" fill="#FFFFFF">
+    <ellipse cx="548" cy="308" rx="20" ry="13" transform="rotate(-25 548 308)"/>
+    <circle cx="512" cy="365" r="62"/>
+    <ellipse cx="512" cy="545" rx="195" ry="160"/>
+    <path d="M 345 460 L 258 548 Q 246 594 298 608 L 350 548 Z"/>
+    <path d="M 679 460 L 766 548 Q 778 594 726 608 L 674 548 Z"/>
+    <path d="M 380 640 L 470 640 L 470 750 L 350 750 Q 350 690 380 640 Z"/>
+    <path d="M 644 640 L 554 640 L 554 750 L 674 750 Q 674 690 644 640 Z"/>
+  </g>
+</svg>
