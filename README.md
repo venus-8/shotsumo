@@ -1,0 +1,2 @@
+# shotsumo
+managed by terraform
