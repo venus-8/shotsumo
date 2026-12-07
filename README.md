@@ -1,5 +1,13 @@
 # ShotSumo
 
+## Why
+
+ShotSumo is a lightweight macOS screenshot app with free functionality. It began as a
+replacement for Lightshot after that tool was effectively abandoned. The aim was a minimal
+app for the everyday annotation set — region selection, arrows, numbering, and erase — plus
+convenient remappable hotkeys, and hands-on experience building this kind of tool for
+multi-monitor setups.
+
 A lightweight, native macOS menu-bar screenshot and annotation utility. It lives in the menu
 bar, captures a screenshot, and drops you into a fast
 annotation editor. Copy the result as a flattened PNG, or save it in your chosen format, at full
